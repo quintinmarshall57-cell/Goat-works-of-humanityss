@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{background:#111;color:#fff;font-family:Arial;padding:20px}
+input,button{width:100%;padding:10px;margin:6px 0;background:#000;color:#fff;border:1px solid #444}
+.product{border:1px solid #333;padding:10px;margin:10px 0}
+img{width:70px;margin:4px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<h2>Admin Login</h2>
+
+<div id="login">
+<input id="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+
+<div id="panel" class="hidden">
+<input id="name" placeholder="Product name">
+<input id="price" placeholder="Price">
+<input id="sizes" placeholder="Sizes or ALL">
+<input id="images" type="file" multiple>
+<button onclick="save()">Save Product</button>
+
+<div id="list"></div>
+
+<p><a href="index.html" style="color:#aaa">← Back</a></p>
+</div>
+
+<script>
+const ADMIN_EMAIL="marshallquintin26@gmail.com";
+const ADMIN_PASS="11.Money";
+
+let items=JSON.parse(localStorage.getItem("products")||"[]");
+let imgs=[];
+
+function login(){
+ if(email.value===ADMIN_EMAIL && pass.value===ADMIN_PASS){
+  login.style.display="none";
+  panel.classList.remove("hidden");
+  render();
+ } else alert("Wrong login");
+}
+
+images.onchange=()=>{
+ imgs=[];
+ [...images.files].forEach(f=>{
+  const r=new FileReader();
+  r.onload=e=>imgs.push(e.target.result);
+  r.readAsDataURL(f);
+ });
+};
+
+function save(){
+ if(!name.value||!price.value||imgs.length<1){alert("Fill all fields");return;}
+ items.push({name:name.value,price:price.value,sizes:sizes.value||"ALL",images:imgs});
+ localStorage.setItem("products",JSON.stringify(items));
+ name.value=price.value=sizes.value="";
+ images.value="";
+ imgs=[];
+ render();
+}
+
+function render(){
+ list.innerHTML="";
+ items.forEach((p,i)=>{
+  list.innerHTML+=`<div class="product">
+  <b>${p.name}</b> $${p.price}<br>
+  ${p.images.map(im=>`<img src="${im}">`).join("")}
+  <br><button onclick="del(${i})">Delete</button>
+  </div>`;
+ });
+}
+
+function del(i){
+ items.splice(i,1);
+ localStorage.setItem("products",JSON.stringify(items));
+ render();
+}
+</script>
+
+</body>
+</html>
